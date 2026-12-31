@@ -1,0 +1,14 @@
+.idea/
+.vs/
+.vscode/
+cmake-build-*/
+build/
+*.o
+*.obj
+*.exe
+*.pdb
+*.out
+/miniaccel
+/new_multiaccel
+/parallel_multiaccel
+/thread_test
