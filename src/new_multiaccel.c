@@ -6,9 +6,15 @@
  *
  *****************************************************************************/
 
-#include <stdint.h>
-#include <stdio.h>
-#include <inttypes.h>
+#include "accel.h"
+
+#ifndef CHIP_COUNT
+#define CHIP_COUNT 3
+#endif
+
+#if CHIP_COUNT <= 0
+#error "CHIP_COUNT must be greater than zero"
+#endif
 
 struct chip {
 	int64_t accumulator;
@@ -24,19 +30,13 @@ static void device_write(struct chip *device, const int32_t value)
 	device->accumulator += value;
 }
 
-static int64_t device_read(struct chip *device)
+static int64_t device_read(const struct chip *device)
 {
 	return device->accumulator;
 }
 
-struct compute_task {
-	struct chip *device;
-	int32_t *data;
-	size_t count;
-};
-
 static int64_t compute_chip(struct chip *device, const int32_t *subdata,
-			    size_t count)
+			    const size_t count)
 {
 	device_reset(device);
 	for (size_t i = 0; i < count; i++)
@@ -44,31 +44,24 @@ static int64_t compute_chip(struct chip *device, const int32_t *subdata,
 	return device_read(device);
 }
 
-enum { CHIP_COUNT = 3 };
-
 int64_t accel_sum(const int32_t *data, size_t count)
 {
+	if (count == 0)
+		return 0;
+
 	struct chip chips[CHIP_COUNT];
+	/* Give every chip base elements; the first extra chips get one more. */
 	size_t base = count / CHIP_COUNT;
 	size_t extra = count % CHIP_COUNT;
 	size_t offset = 0;
-	size_t len = 0;
 	int64_t total = 0;
 
 	for (size_t i = 0; i < CHIP_COUNT; i++) {
-		len = base + ((i < extra) ? 1 : 0);
+		size_t len = base + ((i < extra) ? 1 : 0);
 		const int32_t *subdata = data + offset;
 		total += compute_chip(&chips[i], subdata, len);
 		offset += len;
 	}
 
 	return total;
-}
-
-int main()
-{
-	int32_t data[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
-	int64_t result = accel_sum(data, 8);
-	printf("%" PRId64 "\n", result);
-	return 0;
 }

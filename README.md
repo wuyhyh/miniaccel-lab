@@ -1,22 +1,44 @@
 # MiniAccel Lab
 
-用 C 写一个能把整数数组分给多颗模拟芯片求和的小程序。应用层始终调用 `accel_sum(data, count)`。当前版本按顺序执行，芯片由独立的累加器模拟。
+用 C 写一个能把整数数组分给多颗模拟芯片求和的小程序。应用层调用 `accel_sum(data, count)`。当前版本按顺序执行，每颗模拟芯片有独立的累加器。
 
 **从这里继续**　[串行源码](src/new_multiaccel.c) · [评审 #2](https://github.com/wuyhyh/miniaccel-lab/issues/2) · [pthread 实验 #3](https://github.com/wuyhyh/miniaccel-lab/issues/3)
+
+## 从哪里开始
+
+| 文件 | 用途 | 什么时候修改 |
+|---|---|---|
+| [`include/accel.h`](include/accel.h) | `accel_sum` 的对外接口 | 修改函数参数或返回值时 |
+| [`src/new_multiaccel.c`](src/new_multiaccel.c) | 分块、模拟芯片及串行求和 | 学习或改进求和逻辑时 |
+| [`examples/new_multiaccel_demo.c`](examples/new_multiaccel_demo.c) | 最小运行示例，打印 `36` | 想试一组具体输入时 |
+| [`tests/serial_cases.c`](tests/serial_cases.c) | 长度、芯片数和大整数的回归检查 | 发现边界条件或修复错误时 |
+| [`src/thread_test.c`](src/thread_test.c) | 独立的 pthread 练习 | 学习线程创建和等待时 |
+| [`src/parallel_multiaccel.c`](src/parallel_multiaccel.c) | 尚未实现的并行草稿 | 开始并行实验时 |
+
+一次小迭代可以按这个顺序：在 `src/new_multiaccel.c` 修改一处逻辑，运行 `new_multiaccel` 看示例结果，再运行 `sh tests/check_serial.sh` 检查多种输入。发现错误时，先在 `tests/serial_cases.c` 加上能复现它的输入。`CHIP_COUNT` 默认是 3；测试分别用 3 和 5 构建同一份实现。
 
 ## 运行
 
 在 Linux 或 WSL 进入仓库根目录。只需要 C11 编译器和常用 shell 工具。
 
 ```sh
-cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -g -O0 src/new_multiaccel.c -o new_multiaccel
-./new_multiaccel
+cmake -S . -B build
+cmake --build build --target new_multiaccel
+./build/new_multiaccel
 sh tests/check_serial.sh
 ```
 
-示例输出为 `36`。测试脚本在临时目录中分别构建 3 颗和 5 颗芯片的版本，核对各长度下的求和结果。CLion 可以直接打开根目录的 CMakeLists.txt。
+示例输出为 `36`。测试脚本在临时目录中分别构建 3 颗和 5 颗芯片的版本，核对各长度下的求和结果。也可以运行 `ctest --test-dir build --output-on-failure`。
 
-CLion 中分别选择 `new_multiaccel`、`thread_test` 或 `parallel_multiaccel` 运行。后两者是独立的线程练习；`parallel_multiaccel` 的计算部分仍待实现。`history/local-sum.c.txt` 和 `history/local-sum-multichip.c.txt` 保存了本地较早的手写版本，不参与构建。
+CLion 中打开仓库根目录，等待 CMake 加载，选择 **`new_multiaccel` CMake 配置**运行。`src/new_multiaccel.c` 是实现文件，没有 `main`，所以不要用 CLion 的 **Compile and run single file** 配置运行它。`thread_test` 是独立的线程练习。并行草稿默认不构建；要编译它，在 CMake 选项中设 `BUILD_PARALLEL_DRAFT=ON`，但其中的 `accel_sum` 仍待实现。`history/` 中保存早期手写版本，不参与构建。
+
+如需不用 CMake 编译示例，运行：
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -g -O0 -Iinclude \
+  src/new_multiaccel.c examples/new_multiaccel_demo.c -o new_multiaccel
+./new_multiaccel
+```
 
 ## 看懂一次分块
 
