@@ -7,23 +7,13 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 add_executable(new_multiaccel src/new_multiaccel.c)
 
-# Each exercise has its own main(). Reload CMake after adding a source.
-foreach(exercise IN ITEMS thread_test parallel_multiaccel)
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/${exercise}.c")
-        set(exercise_source "src/${exercise}.c")
-    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${exercise}.c")
-        set(exercise_source "${exercise}.c")
-    else()
-        continue()
-    endif()
-
-    if(NOT TARGET Threads::Threads)
-        set(THREADS_PREFER_PTHREAD_FLAG ON)
-        find_package(Threads REQUIRED)
-    endif()
-    add_executable(${exercise} "${exercise_source}")
-    target_link_libraries(${exercise} PRIVATE Threads::Threads)
-endforeach()
+# Each exercise has its own main() and CLion run configuration.
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+add_executable(thread_test src/thread_test.c)
+target_link_libraries(thread_test PRIVATE Threads::Threads)
+add_executable(parallel_multiaccel src/parallel_multiaccel.c)
+target_link_libraries(parallel_multiaccel PRIVATE Threads::Threads)
 
 include(CTest)
 if(BUILD_TESTING AND UNIX)

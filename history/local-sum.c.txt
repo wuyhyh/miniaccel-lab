@@ -1,0 +1,30 @@
+/******************************************************************************
+ *
+ * Name: sum.c - Description
+ * Created on 2026/12/30
+ * Copyright (C) 2022 - 2026, wyh.
+ *
+ *****************************************************************************/
+
+#include <stdint.h>
+#include <stdio.h>
+
+void device_reset(void);
+void device_write(int32_t value);
+int64_t device_read(void);
+
+int64_t accel_sum(const int32_t *data, size_t count)
+{
+	device_reset();
+	for (size_t i = 0; i < count; i++)
+		device_write(data[i]);
+	return device_read();
+}
+
+int main()
+{
+	int32_t data[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+	int64_t result = accel_sum(data, 8);
+
+	return 0;
+}

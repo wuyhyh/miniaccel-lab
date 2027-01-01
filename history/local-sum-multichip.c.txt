@@ -1,0 +1,71 @@
+/******************************************************************************
+*
+ * Name: sum.c - Description
+ * Created on 2026/12/31
+ * Copyright (C) 2022 - 2026, wyh.
+ *
+ *****************************************************************************/
+
+#include <stdint.h>
+#include <stdio.h>
+#include <inttypes.h>
+#include <stdlib.h>
+
+enum { CHIP_COUNT = 3 };
+
+struct chip {
+	int64_t acc;
+};
+
+static void device_reset(struct chip *dev)
+{
+	dev->acc = 0;
+}
+
+static void device_write(struct chip *dev, int32_t value)
+{
+	dev->acc += value;
+}
+
+static int64_t device_read(struct chip *dev)
+{
+	return dev->acc;
+}
+
+static int64_t compute_chip(struct chip *dev, const int32_t *sub_data, size_t count)
+{
+	device_reset(dev);
+	for (size_t i = 0; i < count; i++)
+		device_write(dev, sub_data[i]);
+	return device_read(dev);
+}
+
+int64_t accel_sum(const int32_t *data, size_t count)
+{
+	struct chip chips[CHIP_COUNT] = { 0 };
+	size_t base = count / CHIP_COUNT;
+	size_t extra = count % CHIP_COUNT;
+	size_t offset = 0;
+	int64_t total = 0;
+
+	for (size_t i = 0; i < CHIP_COUNT && offset < count; i++) {
+		size_t len = base + (i < extra ? 1 : 0); // 当前芯片能分多少数据进行计算
+		const int32_t *sub_data = data + offset;
+
+		int64_t partial = compute_chip(&chips[i], sub_data, len);
+
+		total += partial;
+		offset += len;
+	}
+
+	return total;
+}
+
+int main()
+{
+	int32_t data[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+	int64_t result = accel_sum(data, 8);
+	printf("%" PRId64 "\n", result);
+
+	return 0;
+}

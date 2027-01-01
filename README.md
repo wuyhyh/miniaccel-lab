@@ -16,6 +16,8 @@ sh tests/check_serial.sh
 
 示例输出为 `36`。测试脚本在临时目录中分别构建 3 颗和 5 颗芯片的版本，核对各长度下的求和结果。CLion 可以直接打开根目录的 CMakeLists.txt。
 
+CLion 中分别选择 `new_multiaccel`、`thread_test` 或 `parallel_multiaccel` 运行。后两者是独立的线程练习；`parallel_multiaccel` 的计算部分仍待实现。`history/local-sum.c.txt` 和 `history/local-sum-multichip.c.txt` 保存了本地较早的手写版本，不参与构建。
+
 ## 看懂一次分块
 
 8 个数交给 3 颗芯片。每颗先分到 2 个，余下 2 个分别交给编号 0、1 的芯片。只传递原数组的起始地址和长度。

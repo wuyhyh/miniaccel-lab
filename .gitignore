@@ -12,3 +12,4 @@ build/
 /new_multiaccel
 /parallel_multiaccel
 /thread_test
+/src/thread_test

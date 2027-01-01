@@ -29,6 +29,12 @@ static int64_t device_read(struct chip *device)
 	return device->accumulator;
 }
 
+struct compute_task {
+	struct chip *device;
+	int32_t *data;
+	size_t count;
+};
+
 static int64_t compute_chip(struct chip *device, const int32_t *subdata,
 			    size_t count)
 {
